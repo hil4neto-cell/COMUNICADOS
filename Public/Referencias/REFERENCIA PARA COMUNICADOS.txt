@@ -1,0 +1,874 @@
+# **MANUAL DE PADRONIZAÇÃO DE PARADAS DE SISTEMAS E COMUNICAÇÃO**
+
+## **1.1. REGRA DE SANITIZAÇÃO DE NOMES DE ATIVOS**
+
+Esta seção define como o sistema deve processar o nome bruto (vindo do banco de dados ou do cadastro técnico) para a exibição no comunicado oficial. O prefixo do ativo deve ser sempre em letras minúsculas, enquanto a identificação deve seguir o padrão de siglas maiúsculas.
+
+**A. Ativos do Tipo "POCO"**
+
+* **Regra de Conversão:** O sistema deve identificar o radical numérico. Nomes como "P01", "P1", "poço 01" ou "P01-Centro" devem ser convertidos para o padrão: **poço P-** (prefixo minúsculo) \+ **número com dois dígitos**.  
+* **Aplicação de Iniciais:** O termo "poço" nunca deve começar com letra maiúscula no meio da frase.  
+* **Exemplos de Saída:**  
+  * "p01 centro" vira: **poço P-01**  
+  * "POCO 5" vira: **poço P-05**  
+  * "P-12" vira: **poço P-12**
+
+**B. Ativos do Tipo "RESERVATORIO"**
+
+* **Regra de Conversão:** Prefixo "reservatório" (minúsculo) \+ Sigla "R-" \+ Número com dois dígitos.  
+* **Exemplos de Saída:**  
+  * "R05" vira: **reservatório R-05**  
+  * "Res. 14" vira: **reservatório R-14**
+
+**C. Ativos do Tipo "ETA" (Estação de Tratamento de Água)**
+
+* **Regra de Conversão:** O sistema deve expandir a sigla para o nome por extenso: **Estação de Tratamento de Água** \+ Preposição "de" \+ **Nome do Município**.  
+* **Exemplos de Saída:**  
+  * "ETA PINHEIRO" vira: **Estação de Tratamento de Água de Pinheiro**  
+  * "ETA-Imperatriz" vira: **Estação de Tratamento de Água de Imperatriz**
+
+**D. Ativos do Tipo "EEAT / EEAB" (Elevatórias)**
+
+* **Regra de Conversão:** Expansão da sigla para **Estação Elevatória de Água Tratada** ou **Estação Elevatória de Água Bruta**.  
+* **Exemplo:** "EEAT ITALUIS" vira: **Estação Elevatória de Água Tratada do Sistema Produtor Italuís**.
+
+---
+
+## **1.2. TABELA DE CONCORDÂNCIA E MAPA DE GÊNERO**
+
+Para que o Motor de Tradução não cometa erros gramaticais na montagem automática das frases, cada tipo de ativo deve estar vinculado a um gênero gramatical no banco de dados. Isso define se o sistema usará "do/da" ou "no/na".
+
+**Tabela de Referência para Programação de Texto:**
+
+* **Ativos Masculinos (Prefixos: O / DO / NO):**  
+    
+  * poço  
+  * reservatório  
+  * sistema  
+  * quadro de comando  
+  * conjunto motobomba  
+  * macromedidor
+
+
+* **Ativos Femininos (Prefixos: A / DA / NA):**  
+    
+  * Estação de Tratamento (ETA)  
+  * Estação Elevatória (EEAT/EEAB)  
+  * adutora  
+  * rede de distribuição  
+  * captação  
+  * unidade de bombeamento
+
+**Exemplo de Lógica Aplicada:**
+
+* Se Ativo \= POCO \-\> "Informa a parada **do** poço P-01".  
+* Se Ativo \= ADUTORA \-\> "Informa o rompimento **da** adutora".
+
+---
+
+## **1.3. TAXONOMIA DE SISTEMAS (CAPITAL VS INTERIOR)**
+
+A nomenclatura do "Sistema Pai" varia conforme a localização estratégica. O sistema deve aplicar filtros baseados no ID do município ou no nome do sistema.
+
+**A. Sistemas de Grande Porte (Capital e Região Metropolitana)** Apenas os sistemas abaixo recebem a nomenclatura de "Sistema Produtor" por atenderem a capital São Luís. Eles são tratados como nomes próprios.
+
+* **Sistema Produtor Italuís**  
+* **Sistema Produtor Sacavém**  
+* **Sistema Produtor Batatã**
+
+**B. Sistemas do Interior e Sistemas de Poços** Para todos os outros locais, a regra segue o padrão funcional:
+
+* **Regra:** "Sistema de Abastecimento de Água de" \+ Nome do Município.  
+* **Exemplo:** **Sistema de Abastecimento de Água de Pinheiro**.
+
+---
+
+## **1.4. LÓGICA DE GEOLOCALIZAÇÃO E ÁREA AFETADA (BAIRROS)**
+
+Diferente do modelo anterior, os bairros não serão incluídos no corpo do texto corrido para não poluir a leitura técnica do comunicado. Eles serão tratados como metadados de localização.
+
+**Regras de Fluxo de Dados:**
+
+1. **Vínculo Prévio:** Cada unidade (ex: poço P-01) deve ter no cadastro do PCM uma lista de bairros vinculados que ela abastece.  
+2. **Automação no Registro:** Ao selecionar a unidade "P-01", o aplicativo deve carregar automaticamente a lista de bairros associada.  
+3. **Responsabilidade do Encarregado:** Durante o registro da ocorrência, o encarregado deve confirmar se todos os bairros da lista foram afetados ou se, devido a uma manobra de registro, apenas uma parte da lista deve ser mantida.
+
+**Regra de Exibição (Visualização do Cliente):** O texto institucional termina em seu ponto final. Abaixo dele, deve haver uma quebra de linha seguida de um campo em negrito:
+
+* **Texto Final:** "...O abastecimento será retomado, gradativamente, após a conclusão dos serviços."  
+* **Campo de Bairros:** **Área afetada:** Centro, Jardim Eldorado, Turu e adjacências.
+
+---
+
+## **1.5. LÓGICA DE SUBSISTEMAS E COMPONENTES**
+
+Caso o problema ocorra em uma parte específica de uma Estação (ETA), o sistema deve ser capaz de citar o componente sem perder a hierarquia.
+
+* **Regra:** \[Componente\] \+ "da" \+ \[Nome da Estação\].  
+* **Exemplo:** "...parada emergencial na **captação** da **Estação de Tratamento de Água de Pinheiro**."  
+* **Exemplo:** "...parada emergencial na **EEAT** da **Estação de Tratamento de Água de Pinheiro**."
+
+---
+
+## **2.1. DIRETRIZES DE PRATICIDADE PARA O USUÁRIO (CAMPO)**
+
+Em situações de emergência ("caos operacional"), o técnico não deve digitar texto livre. O aplicativo deve trabalhar com menus de seleção rápida (Enums) que filtram as opções de acordo com o ativo selecionado.
+
+1. **Filtro por Ativo:** Se o técnico selecionou um "poço", o sistema não deve mostrar causas como "Rompimento de Adutora".  
+2. **Seleção em Duas Etapas:** Primeiro seleciona o **Grupo de Causa** (Elétrica, Mecânica, etc.) e depois a **Causa Específica**.
+
+---
+
+## **2.2. GRUPO: ELÉTRICA (Ativos Fixos: Poços, ETAs, Elevatórias)**
+
+Focado em componentes de energia e comando.
+
+* **Causa Técnica (O que o técnico seleciona):** Falha no Quadro de Comando  
+    
+  * **Tradução Institucional (O que o cliente lê):** falha no quadro de comando  
+  * **Checklist Associado:** CHK-ELÉTRICA-01 (NR-10)
+
+
+* **Causa Técnica:** Queima de Motor/Bomba  
+    
+  * **Tradução Institucional:** manutenção eletromecânica em caráter de urgência  
+  * **Checklist Associado:** CHK-ELÉTRICA-02 (Substituição)
+
+
+* **Causa Técnica:** Problemas em Cabos/Emendas  
+    
+  * **Tradução Institucional:** reparo em componentes elétricos  
+  * **Checklist Associado:** CHK-ELÉTRICA-01 (NR-10)
+
+---
+
+## **2.3. GRUPO: MECÂNICA (Ativos Fixos e Elevatórias)**
+
+Focado em desgaste físico e componentes rotativos.
+
+* **Causa Técnica:** Desgaste de Rolamentos/Mancais  
+    
+  * **Tradução Institucional:** manutenção corretiva em conjunto motobomba  
+  * **Checklist Associado:** CHK-MECÂNICA-01
+
+
+* **Causa Técnica:** Travamento de Impelidor (Sólidos)  
+    
+  * **Tradução Institucional:** manutenção para desobstrução de equipamento  
+  * **Checklist Associado:** CHK-MECÂNICA-02
+
+---
+
+## **2.4. GRUPO: HIDRÁULICA E LINEAR (Redes e Adutoras)**
+
+Focado em tubulações e vazamentos em via pública.
+
+* **Causa Técnica:** Rompimento de Adutora (Grandes Diâmetros)  
+    
+  * **Tradução Institucional:** rompimento de adutora  
+  * **Checklist Associado:** CHK-HIDRÁULICA-01 (Obras Pesadas / NR-18)
+
+
+* **Causa Técnica:** Vazamento em Rede de Distribuição  
+    
+  * **Tradução Institucional:** rompimento de rede de distribuição  
+  * **Checklist Associado:** CHK-HIDRÁULICA-02 (Obras Leves)
+
+
+* **Causa Técnica:** Registro Quebrado/Espanado  
+    
+  * **Tradução Institucional:** manutenção em registro de manobra  
+  * **Checklist Associado:** CHK-HIDRÁULICA-02
+
+---
+
+## **2.5. GRUPO: PROCESSO E QUALIDADE (Operacional)**
+
+Focado em níveis de reservatórios, limpeza e padrões de potabilidade.
+
+* **Causa Técnica:** Limpeza e Desinfecção (Programada ou Emergencial)  
+    
+  * **Tradução Institucional:** limpeza e desinfecção  
+  * **Checklist Associado:** CHK-QUALIDADE-01 (NR-33 e NBR 5626\)
+
+
+* **Causa Técnica:** Obstrução/Areiamento de Poço  
+    
+  * **Tradução Institucional:** manutenção para recuperação de vazão do poço  
+  * **Checklist Associado:** CHK-MECÂNICA-03 (Intervenção em Poços)
+
+
+* **Causa Técnica:** Turbidez Elevada (Água Bruta ou Pós-Reparo)  
+    
+  * **Tradução Institucional:** manutenção para garantia da qualidade da água  
+  * **Checklist Associado:** CHK-QUALIDADE-02 (Descarga de Rede)
+
+---
+
+## **2.6. GRUPO: FATORES EXTERNOS (Isenção de Responsabilidade)**
+
+Motivos onde a interrupção não é causada por falha da CAEMA. O texto deve ser transparente para isentar a companhia de culpa direta.
+
+* **Causa Técnica:** Falta de Energia (Concessionária)  
+    
+  * **Tradução Institucional:** instabilidade de energia elétrica  
+  * **Ação App:** Exige inserção do Número de Protocolo da Concessionária de Energia.
+
+
+* **Causa Técnica:** Furto ou Vandalismo (Cabos/Equipamentos)  
+    
+  * **Tradução Institucional:** ato de vandalismo com furto de equipamentos  
+  * **Ação App:** Exige anexar foto do dano para fins de Boletim de Ocorrência.
+
+---
+
+## **2.7. ESPECIFICAÇÕES DOS CHECKLISTS (NORMATIVOS)**
+
+Os checklists abaixo são os procedimentos mínimos obrigatórios que o técnico deve "checkar" no aplicativo antes de concluir ou iniciar a ordem de serviço.
+
+### **CHK-ELÉTRICA-01 (Baseado na NR-10)**
+
+1. Equipamento desenergizado e testado (ausência de tensão).  
+2. Dispositivos de bloqueio e etiquetas de segurança instalados (LOTO).  
+3. Uso de EPIs específicos (Luvas isolantes, protetor facial).  
+4. Inspeção visual de conexões e barramentos.
+
+### **CHK-HIDRÁULICA-01 (Obras Pesadas \- Baseado na NR-18)**
+
+1. Sinalização viária completa (cones, fitas, placas de obra).  
+2. Verificação de interferências (cabos de energia, gás, internet).  
+3. Escoramento de valas (obrigatório para profundidades maiores que 1,25m).  
+4. Esgotamento de água na vala para execução do reparo no seco.
+
+### **CHK-QUALIDADE-01 (Limpeza e Desinfecção \- Baseado na NR-33 e NBR 5626\)**
+
+1. Medição de gases no interior do reservatório/poço (PET \- Permissão de Entrada e Trabalho).  
+2. Presença de vigia externo durante toda a operação.  
+3. Utilização de produtos químicos homologados para desinfecção (Hipoclorito).  
+4. Tempo de contato mínimo do desinfetante respeitado.
+
+### **CHK-MECÂNICA-03 (Intervenção em Poços)**
+
+1. Verificação do nível estático e dinâmico inicial.  
+2. Inspeção visual de tubos edutores e cabos elétricos submersíveis.  
+3. Teste de isolação do motor antes da descida (Megômetro).  
+4. Fixação correta dos cabos na tubulação a cada 3 metros.
+
+## **3.1. ESTRUTURA MESTRA DOS TEMPLATES (SINTAXE)**
+
+O sistema deve gerar os comunicados de forma modular, concatenando blocos de texto pré-aprovados. A estrutura obedece à seguinte ordem lógica:
+
+**\[CABEÇALHO\] \+ \[AÇÃO/ARTIGO\] \+ \[OBJETO/SISTEMA\] \+ \[MOTIVO/CAUSA\] \+ \[ESTADO DA EQUIPE\] \+ \[PRAZO/RETOMADA\]**
+
+---
+
+## **3.2. LÓGICA DE CONCORDÂNCIA GRAMATICAL (O MOTOR DE PREFIXOS)**
+
+Para evitar erros de gênero, o Motor de Tradução deve selecionar o prefixo gramatical baseado no tipo\_ativo registrado.
+
+### **Regra de Concatenação A: Artigo de Posse (DE \+ ARTIGO)**
+
+* **Se Ativo Masculino (POCO, RESERVATORIO, SISTEMA):** Usa prefixo **"do"**.  
+* **Se Ativo Feminino (ETA, ADUTORA, REDE, CAPTAÇÃO):** Usa prefixo **"da"**.
+
+### **Regra de Concatenação B: Artigo de Local (EM \+ ARTIGO)**
+
+* **Se Ativo Masculino:** Usa prefixo **"no"**.  
+* **Se Ativo Feminino:** Usa prefixo **"na"**.
+
+---
+
+## **3.3. TEMPLATE PARA ATIVOS FIXOS (Poços, ETAs, Reservatórios)**
+
+Estes ativos permitem previsibilidade. O sistema **obriga** a inserção de um horário estimado para conclusão.
+
+* **Sintaxe de Montagem:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial \[PREP\_DE\] \[NOME\_SANITIZADO\] \[NOME\_SISTEMA\], devido a \[TRADUCAO\_CAUSA\]. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das \[HORA\]h de \[DIA\_SEMANA\] (\[DATA\])."  
+    
+* **Exemplo Gerado (Poço no Interior):** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do poço P-01** do Sistema de Abastecimento de Água de Pinheiro, devido a **falha no quadro de comando**. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das 12h desta segunda-feira (26)."
+
+---
+
+## **3.4. TEMPLATE PARA ATIVOS LINEARES (Redes e Adutoras)**
+
+Ativos na rua exigem diagnóstico prévio. O sistema deve emitir um comunicado inicial de "Prazo Indefinido" e permitir a atualização posterior.
+
+* **Sintaxe de Montagem (Status: Diagnóstico):** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial \[PREP\_DE\] \[NOME\_SISTEMA\], devido a \[TRADUCAO\_CAUSA\]. As equipes operacionais foram destacadas para execução dos serviços. **O prazo de conclusão será atualizado em instantes pelas equipes de campo, após a avaliação técnica da extensão do dano.**"  
+    
+* **Exemplo Gerado (Adutora):** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do Sistema de Abastecimento de Água de Pinheiro**, devido ao **rompimento de adutora**, necessitando de manutenção corretiva para recomposição do trecho danificado. As equipes operacionais foram destacadas para execução dos serviços. **O prazo de conclusão será atualizado em instantes pelas equipes de campo, após a avaliação técnica da extensão do dano.**"
+
+---
+
+## **3.5. LÓGICA DE AGREGAÇÃO (MÚLTIPLOS ATIVOS)**
+
+Caso o encarregado registre uma ocorrência que afete mais de uma unidade (ex: três poços parados por falta de energia), o sistema não deve listar os nomes técnicos individuais para não confundir o cliente.
+
+* **Regra de Agregação:** Se N de ativos selecionados \> 1, substituir o nome do ativo pelo termo macro.  
+  * Se múltiplos poços: **"do sistema de produção de poços"**  
+  * Se múltiplas bombas na ETA: **"do sistema de bombeamento da Estação de Tratamento"**
+
+---
+
+## **3.6. LÓGICA PARA FATORES EXTERNOS (NÃO CONTROLÁVEIS)**
+
+Cenários de isenção de responsabilidade exigem um fechamento de frase específico.
+
+* **Cenário: Instabilidade Elétrica Externa**  
+    
+  * **Fechamento:** "...O reinício da operação está condicionado ao restabelecimento da energia elétrica pela concessionária local. O abastecimento será retomado, gradativamente, assim que o fornecimento for normalizado."
+
+
+* **Cenário: Ato de Vandalismo / Furto**  
+    
+  * **Fechamento:** "...A CAEMA já acionou as autoridades policiais e trabalha na reposição emergencial dos componentes furtados para normalizar o sistema o mais breve possível."
+
+---
+
+## **3.7. EXIBIÇÃO DE ÁREA AFETADA (RODAPÉ)**
+
+Conforme diretriz de design, a lista de bairros será exibida como um bloco de metadados fixo após o encerramento do texto institucional.
+
+**Exemplo de Visualização Final:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial do poço P-12... \[texto completo\] ...gradativamente, a partir das 18h de hoje (25).
+
+**Área afetada:** Jardim Eldorado, Turu, Parque Vitória e adjacências."
+
+---
+
+## **3.8. LÓGICA DE ATUALIZAÇÃO DE STATUS (LIFE-CYCLE)**
+
+O sistema deve permitir que o comunicado evolua conforme o trabalho no campo progride:
+
+1. **Status: DIAGNÓSTICO (Linear):** Exibe a frase "O prazo será atualizado em instantes".  
+2. **Status: EM ANDAMENTO (Update):** Assim que o encarregado insere o horário no app, o sistema dispara uma "Atualização de Nota" alterando a frase final para o horário exato.  
+3. **Status: CONCLUÍDO:** O sistema retira o comunicado da lista de "Paradas Ativas" no site e app da CAEMA.
+
+## **4.1. NATUREZA DA COMUNICAÇÃO PROATIVA**
+
+Diferente das ocorrências emergenciais, a Manutenção Programada visa informar o cliente com antecedência para que ele possa se prevenir. A lógica do sistema deve priorizar a clareza sobre o benefício da parada (ex: garantir a qualidade da água ou melhorar a pressão).
+
+---
+
+## **4.2. REGRAS DE NEGÓCIO E TRAVAS DE SISTEMA (COMPLIANCE)**
+
+Para atender às normativas regulatórias (ARIS/ANA) e garantir que a comunicação chegue ao cidadão em tempo hábil, o aplicativo deve implementar as seguintes travas:
+
+1. **Regra de Antecedência (Hard Lock):** O sistema deve bloquear agendamentos de manutenção programada com menos de **72 horas (3 dias)** de antecedência.  
+   * *Justificativa:* Prazo mínimo para que a assessoria de comunicação e os canais oficiais disparem o aviso à população.  
+   * *Exceção:* Apenas usuários com perfil "Gerencial/Superintendência" podem autorizar paradas programadas com 24h ou 48h em casos de risco iminente de quebra.  
+2. **Precisão de Janela:** É obrigatório o preenchimento dos campos "Hora de Início" e "Hora de Término". Não é permitida a publicação de notas programadas com "prazo a definir".
+
+---
+
+## **4.3. TERMINOLOGIA PADRONIZADA (DICIONÁRIO PCM)**
+
+A escolha das palavras é fundamental para a percepção do cliente. Deve-se evitar termos que sugiram "sujeira" ou "quebra".
+
+**A. Para Limpeza de Reservatórios, ETAs e Poços:**
+
+* **Termo Proibido:** "Higienização", "Lavagem", "Faxina".  
+* **Termo Obrigatório:** **Limpeza e Desinfecção**.  
+  * *Base Técnica:* NBR 5626 e NBR 12217\. Este termo denota um procedimento técnico sanitário, e não apenas estético.
+
+**B. Para Obras de Expansão ou Troca de Tubos:**
+
+* **Termo Proibido:** "Corte de asfalto", "Troca de cano velho".  
+* **Termo Obrigatório:** **Obra de Interligação de Redes** ou **Melhoria no Sistema de Distribuição**.
+
+**C. Para Manutenções em Quadros e Motores:**
+
+* **Termo Obrigatório:** **Manutenção Preventiva Eletromecânica**.
+
+---
+
+## **4.4. MOTOR DE TRADUÇÃO: TEMPLATE PARA PROGRAMADAS**
+
+A estrutura da frase deve ser construída no tempo verbal **futuro**.
+
+**Sintaxe de Montagem:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará a \[AÇÃO\_PADRONIZADA\] \[PREP\_DE\] \[NOME\_SANITIZADO\] \[NOME\_SISTEMA\]. O serviço está programado para esta \[DIA\_SEMANA\], dia \[DATA\], no período das \[HORA\_INICIO\] às \[HORA\_FIM\]. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços."
+
+---
+
+## **4.5. EXEMPLOS PRÁTICOS DE COMUNICADOS PCM**
+
+### **Exemplo 1: Limpeza e Desinfecção (Ativo Masculino \- Poço)**
+
+* **Input Técnico:** Ativo: P-04 | Ação: Limpeza | Data: Terça-feira | Horário: 08h às 14h.  
+    
+* **Resultado Gerado:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará a **limpeza e desinfecção do poço P-04** do Sistema de Abastecimento de Água de Pinheiro. O serviço está programado para esta terça-feira, dia 27/01, no período das 08h às 14h. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Centro, Bairro da Matriz e adjacências."
+
+### **Exemplo 2: Interligação de Redes (Ativo Feminino \- Rede)**
+
+* **Input Técnico:** Ativo: Rede | Ação: Interligação | Município: Pinheiro | Horário: 07h às 17h.  
+    
+* **Resultado Gerado:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará uma obra de **interligação de redes na rede de distribuição** do município de Pinheiro, visando melhorias no abastecimento. O serviço está programado para esta quinta-feira, dia 29/01, no período das 07h às 17h. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Jardim Eldorado, Vila Filial e adjacências."
+
+---
+
+## **4.6. LÓGICA DE EXIBIÇÃO NO APP E SITE (LIFE-CYCLE)**
+
+As manutenções programadas possuem um ciclo de vida diferente no Motor de Notificações:
+
+1. **Status AGENDADO:** O comunicado aparece no site/app em uma seção exclusiva de "Próximas Manutenções" com um selo azul ou verde.  
+2. **Status EM EXECUÇÃO:** No dia e hora marcados, o selo muda para "Em Andamento" e a nota sobe para o topo das interrupções ativas.  
+3. **Status CONCLUÍDO:** A nota é arquivada automaticamente 2 horas após o horário de término previsto (janela de pressurização da rede).
+
+---
+
+## **4.7. RECOMENDAÇÕES ADICIONAIS (DETALHAMENTO)**
+
+* **Agrupamento de Serviços:** Caso a equipe de PCM planeje fazer a Limpeza e, no mesmo dia, a Troca do Quadro, o sistema deve concatenar as ações: "...realizará a limpeza e desinfecção e a manutenção preventiva eletromecânica do poço P-01...".  
+* **Aviso de Cancelamento:** Caso a manutenção seja cancelada por chuva ou logística, o sistema deve gerar automaticamente uma "Nota de Adiamento": "A CAEMA informa que a manutenção programada para o dia \[DATA\] no \[ATIVO\] foi adiada por motivos técnicos. Uma nova data será informada em breve."
+
+---
+
+## 5.1. DEFINIÇÃO DE IMPACTO AO CLIENTE (METADADOS)
+
+Além do texto institucional, toda ocorrência deve carregar uma "Tag de Impacto" para exibição visual nas interfaces digitais (App, Site, Agência Virtual). As causas vêm com impacto padronizado, mas pode ser alterado pelo usuário.
+
+1. **🔴 INTERRUPÇÃO TOTAL:** O abastecimento é cortado completamente. Não sai água na torneira. (Padrão para falta de energia ou quebra de bomba única).  
+2. **🟡 PARADA PARCIAL / BAIXA PRESSÃO:** O sistema continua operando com vazão reduzida. A água pode não subir para caixas d'água altas, mas chega nas torneiras baixas. (Padrão para lavagem de filtros, vazamentos de rede ou quebra de 1 bomba em um sistema de 3).
+
+---
+
+5.2. MATRIZ DE PERMISSÕES: SISTEMA TIPO "POÇO" (FIXO)  
+**Lógica de Cascata:** Se `sistemas.tipo = 'POCO'`, o menu de causas mostrará **apenas** as opções abaixo.
+
+| Grupo Técnico | Causa (Seleção do Operador) | Tradução Institucional (Texto Final) | Impacto Padrão (Badge) | Natureza Permitida |
+| :---- | :---- | :---- | :---- | :---- |
+| **ELÉTRICA** | Falta de Energia (Concessionária) | instabilidade elétrica externa | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Oscilação de Tensão / Falta de Fase | oscilação de tensão na rede elétrica externa | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Falha no Motor / Bomba | necessidade de manutenção corretiva no conjunto motobomba | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Queima no Motor / Bomba | queima no conjunto motobomba | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Falha no Quadro de Comando | falha no quadro de comando | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Manutenção Preventiva (Quadro/Trafo) | necessidade de manutenção preventiva eletromecânica | 🔴 Total | Programada |
+| **MECÂNICA** | Travamento do Conjunto Motobomba | necessidade de manutenção mecânica no conjunto motobomba | 🔴 Total | Emergencial |
+| **MECÂNICA** | Rompimento de Coluna (Tubulação interna) | necessidade de manutenção corretiva | 🔴 Total | Emergencial |
+| **MECÂNICA** | Obstrução / Areiamento | necessidade de manutenção para recuperação de vazão | 🟡 Parcial\* | Emergencial / Prog. |
+| **QUALIDADE** | Limpeza e Desinfecção | necessidade de limpeza e desinfecção | 🔴 Total | Programada |
+| **QUALIDADE** | Dosador de Cloro Quebrado | necessidade de manutenção corretiva no tratamento químico | 🟡 Parcial | Emergencial |
+| **EXTERNO** | Furto de Cabos / Equipamentos | ato de vandalismo e furto de equipamentos | 🔴 Total | Emergencial |
+
+*\*Nota: Em poços, a obstrução geralmente reduz a vazão antes de parar totalmente, gerando baixa pressão.*
+
+---
+
+## 5.3. MATRIZ DE PERMISSÕES: SISTEMA TIPO "ETA" (ESTAÇÃO DE TRATAMENTO)
+
+**Lógica de Cascata:** Se `sistemas.tipo = 'ETA'`, o menu de causas mostrará **apenas** as opções abaixo. ETAs geralmente possuem redundância (mais de uma bomba), então muitas paradas são parciais.
+
+| Grupo Técnico | Causa (Seleção do Operador) | Tradução Institucional (Texto Final) | Impacto Padrão (Badge) | Natureza Permitida |
+| :---- | :---- | :---- | :---- | :---- |
+| **ELÉTRICA** | Falta de Energia (Geral na Planta) | instabilidade elétrica externa | 🔴 Total | Emergencial |
+| **CAPTAÇÃO** | Falha em Bomba de Água Bruta | necessidade de manutenção no sistema de captação | 🟡 Parcial | Emergencial |
+| **CAPTAÇÃO** | Obstrução de Grade / Crivo (Sujeira) | necessidade de limpeza emergencial do sistema de captação | 🟡 Parcial | Emergencial |
+| **PROCESSO** | Lavagem de Filtros / Decantadores | necessidade de limpeza e desinfecção | 🟡 Parcial | Programada |
+| **PROCESSO** | Falta de Produtos Químicos | necessidade de manutenção corretiva no tratamento químico | 🟡 Parcial | Emergencial |
+| **PROCESSO** | Turbidez Elevada (Água Bruta imprópria) | necessidade de manutenção corretiva | 🔴 Total | Emergencial |
+| **MECÂNICA** | Queima de Bomba de Água Tratada (EEAT) | necessidade de manutenção no sistema de bombeamento | 🟡 Parcial\* | Emergencial |
+| **MECÂNICA** | Vazamento em Barrilete (Tubulação interna) | necessidade de manutenção corretiva | 🔴 Total | Emergencial |
+| **EXTERNO** | Manutenção na Barragem/Manancial | necessidade de manutenção preventiva | 🟡 Parcial | Programada |
+
+*\*Nota: Se a ETA tiver apenas 1 bomba e ela queimar, o operador deve mudar o Impacto manualmente para 🔴 Total.*
+
+---
+
+## 5.4. MATRIZ DE PERMISSÕES: SISTEMAS "RESERVATÓRIO" E "ELEVATÓRIA" (FIXOS)
+
+Estes ativos são o "meio de campo" entre a produção e a casa do cliente.
+
+**Lógica de Cascata:** Se `sistemas.tipo` for `'RESERVATORIO'` ou `'ELEVATORIA'` (EEE/EEAT).
+
+| Grupo Técnico | Causa (Seleção do Operador) | Tradução Institucional (Texto Final) | Impacto Padrão (Badge) | Natureza Permitida |
+| :---- | :---- | :---- | :---- | :---- |
+| **ELÉTRICA** | Falta de Energia (Local) | instabilidade elétrica externa | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Queima de Bomba (Booster/Elevatória) | necessidade de manutenção corretiva no conjunto motobomba | 🔴 Total | Emergencial |
+| **ELÉTRICA** | Falha em Automação/Telemetria | necessidade de manutenção corretiva | 🟡 Parcial | Emergencial |
+| **MECÂNICA** | Vazamento na Estrutura (Rachadura) | necessidade de manutenção corretiva | 🔴 Total | Emergencial |
+| **MECÂNICA** | Falha na Válvula de Boia/Nível | necessidade de manutenção corretiva | 🟡 Parcial | Emergencial |
+| **MECÂNICA** | Registro de Saída Quebrado | necessidade de manutenção corretiva | 🔴 Total | Emergencial |
+| **QUALIDADE** | Limpeza e Desinfecção | necessidade de limpeza e desinfecção | 🔴 Total | Programada |
+| **EXTERNO** | Vandalismo (Cadeados/Tampas) | ato de vandalismo em unidade operacional | 🟡 Parcial | Emergencial |
+
+---
+
+## 5.5. MATRIZ DE PERMISSÕES: ATIVO "ADUTORA" (LINEAR \- GRANDE PORTE)
+
+Adutoras transportam grandes volumes e alta pressão. Qualquer intervenção aqui geralmente exige o desligamento das bombas na origem, causando **Interrupção Total**.
+
+**Lógica de Cascata:** Se `ambiente = 'VIA PUBLICA'` e `ativo_virtual = 'ADUTORA'`.
+
+| Grupo Técnico | Causa (Seleção do Operador) | Tradução Institucional (Texto Final) | Impacto Padrão (Badge) | Natureza Permitida |
+| :---- | :---- | :---- | :---- | :---- |
+| **HIDRÁULICA** | Rompimento (Colapso do Tubo) | rompimento de adutora | 🔴 Total | Emergencial |
+| **HIDRÁULICA** | Vazamento em Junta/Flange | necessidade de retirada de vazamento em adutora | 🔴 Total | Emergencial |
+| **HIDRÁULICA** | Vazamento em Ventosa | necessidade de manutenção em dispositivo de proteção | 🟡 Parcial\* | Emergencial |
+| **HIDRÁULICA** | Bolsa de Ar (Airlock) | necessidade de manutenção para pressurização da adutora | 🟡 Parcial | Emergencial |
+| **OBRA** | Interligação de Nova Adutora | obra de ampliação do sistema de abastecimento | 🔴 Total | Programada |
+| **EXTERNO** | Dano por Terceiros (Máquinas/Obras) | dano acidental na rede por terceiros | 🔴 Total | Emergencial |
+
+*\*Nota: O reparo de ventosa às vezes pode ser feito com a rede em carga, gerando apenas redução de vazão.*
+
+---
+
+## 5.6. MATRIZ DE PERMISSÕES: ATIVO "REDE DE DISTRIBUIÇÃO" (LINEAR \- PEQUENO PORTE)
+
+Redes menores (ruas/bairros). Aqui o impacto costuma ser **Baixa Pressão** (se o vazamento for pequeno) ou **Interrupção Total** apenas para o setor fechado (Setorização/DMA).
+
+**Lógica de Cascata:** Se `ambiente = 'VIA PUBLICA'` e `ativo_virtual = 'REDE'`.
+
+| Grupo Técnico | Causa (Seleção do Operador) | Tradução Institucional (Texto Final) | Impacto Padrão (Badge) | Natureza Permitida |
+| :---- | :---- | :---- | :---- | :---- |
+| **HIDRÁULICA** | Vazamento de Rede (Tubo quebrado) | retirada de vazamento em rede de distribuição | 🟡 Parcial\* | Emergencial |
+| **HIDRÁULICA** | Vazamento em Ramal Predial | necessidade de manutenção em ramal predial | 🟡 Parcial | Emergencial |
+| **HIDRÁULICA** | Registro de Manobra Quebrado | necessidade de manutenção em registro de manobra | 🔴 Total | Emergencial |
+| **HIDRÁULICA** | Descarga de Rede (Água suja) | descarga preventiva de rede | 🟡 Parcial | Programada |
+| **OBRA** | Interligação de Rede (Expansão) | obra de interligação de redes | 🔴 Total | Programada |
+| **OBRA** | Instalação de Macromedidor | instalação de equipamentos de controle | 🔴 Total | Programada |
+| **OBRA** | Aprofundamento de Rede (Pavimentação) | remanejamento de rede de distribuição | 🔴 Total | Programada |
+
+*\*Nota Crítica: Embora para a rua específica seja "Total", para o Sistema (Bairro) geralmente é comunicado como "Baixa Pressão/Oscilação" se o registro fechar apenas um quarteirão. O operador pode alterar para "Total" se fechar o registro principal do bairro.*
+
+---
+
+## 5.7. REGRA DE VISUALIZAÇÃO DO IMPACTO (BADGES)
+
+Como solicitado, o cliente verá essa informação destacada fora do texto.
+
+1. **Badge Vermelho (🔴 INTERRUPÇÃO TOTAL):**  
+   * **Significado:** "Vai faltar água."  
+   * **Gatilho Automático:** Causas elétricas, Rompimento de Adutora, Limpeza de Reservatório.  
+2. **Badge Amarelo (🟡 BAIXA PRESSÃO / PARADA PARCIAL):**  
+   * **Significado:** "A água pode ficar fraca ou faltar apenas em locais altos."  
+   * **Gatilho Automático:** Vazamentos simples de rede, Obstrução de poço, Manutenção em 1 bomba de um sistema com 3\.
+
+**O sistema deve permitir que o Encarregado altere esse badge manualmente** na hora do cadastro, caso a realidade do campo seja diferente do padrão (ex: um vazamento de rede simples que obrigou a desligar o poço inteiro).
+
+---
+
+# **GUIA DE EXEMPLOS: MOTOR DE TRADUÇÃO EM AÇÃO**
+
+## **PARTE 1: Ativos Fixos (Poços, ETAs e Reservatórios) \- Interior**
+
+**Cenário:** Ocorrências em unidades com localização fixa onde o técnico consegue estimar o tempo de reparo.
+
+### **Variação 1.1: Falha Elétrica em Poço**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pinheiro  
+  * Unidade: P1 Centro  
+  * Causa Técnica: Falha no Quadro de Comando  
+  * Natureza: Emergencial  
+  * Previsão: 15h de Hoje  
+  * Bairros: Centro, Santa Luzia
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do poço P-01** do Sistema de Abastecimento de Água de Pinheiro, devido a **falha no quadro de comando**. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das 15h de hoje (25).  
+    
+  **Área afetada:** Centro e Santa Luzia."
+
+---
+
+### **Variação 1.2: Manutenção em ETA**
+
+* **Inputs do App:**  
+    
+  * Sistema: Imperatriz  
+  * Unidade: ETA-01  
+  * Causa Técnica: Manutenção em Conjunto Motobomba  
+  * Natureza: Emergencial  
+  * Previsão: 20h de Amanhã (Segunda-feira)  
+  * Bairros: Bacuri, Beira Rio, Centro
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **da Estação de Tratamento de Água de Imperatriz**, devido a **manutenção eletromecânica em caráter de urgência**. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das 20h desta segunda-feira (26).  
+    
+  **Área afetada:** Bacuri, Beira Rio e Centro."
+
+---
+
+### **Variação 1.3: Intervenção em Reservatório**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pedreiras  
+  * Unidade: R-02  
+  * Causa Técnica: Registro Quebrado  
+  * Natureza: Emergencial  
+  * Previsão: 10h de Hoje  
+  * Bairros: Mutirão, Trizidela
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do reservatório R-02** do Sistema de Abastecimento de Água de Pedreiras, devido a **manutenção em registro de manobra**. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das 10h de hoje (25).  
+    
+  **Área afetada:** Mutirão e Trizidela."
+
+---
+
+### **Variação 1.4: Componente Específico (Captação)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Chapadinha  
+  * Unidade: Captação (Componente da ETA)  
+  * Causa Técnica: Obstrução por Areiamento  
+  * Natureza: Emergencial  
+  * Previsão: 17h de Hoje  
+  * Bairros: Todos os bairros da sede
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **da captação da Estação de Tratamento de Água de Chapadinha**, devido a **manutenção para recuperação de vazão**. As equipes operacionais foram destacadas para execução dos serviços. O abastecimento será retomado, gradativamente, a partir das 17h de hoje (25).  
+    
+  **Área afetada:** Todos os bairros da sede."
+
+---
+
+## **PARTE 2: Ativos Lineares (Redes e Adutoras)**
+
+**Cenário:** Ocorrências em tubulações na via pública. O técnico registra o problema, mas o tempo de conclusão depende da escavação e avaliação da extensão do dano.
+
+### **Variação 2.1: Rompimento de Adutora** 
+
+* **Inputs do App:**  
+    
+  * Sistema: Pinheiro  
+  * Ambiente: Via Pública  
+  * Unidade Virtual: Adutora  
+  * Causa Técnica: Rompimento  
+  * Status: Diagnóstico (Sem hora definida)  
+  * Bairros: João Castelo, Kiola Sarney, Bubasa
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do Sistema de Abastecimento de Água do município de Pinheiro**, devido ao **rompimento de adutora**, necessitando de manutenção corretiva para recomposição do trecho danificado. As equipes operacionais foram destacadas para execução dos serviços. **O prazo de conclusão será atualizado em instantes pelas equipes de campo, após a avaliação técnica da extensão do dano.**  
+    
+  **Área afetada:** João Castelo, Kiola Sarney e Bubasa."
+
+---
+
+### **Variação 2.2: Rompimento de Rede de Distribuição**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pedreiras  
+  * Ambiente: Via Pública  
+  * Unidade Virtual: Rede de Distribuição  
+  * Causa Técnica: Vazamento de Rede  
+  * Status: Diagnóstico  
+  * Bairros: Centro, Trizidela
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do Sistema de Abastecimento de Água do município de Pedreiras**, devido ao **rompimento de rede de distribuição**. As equipes operacionais foram destacadas para execução dos serviços. **O prazo de conclusão será atualizado em instantes pelas equipes de campo, após a avaliação técnica da extensão do dano.**  
+    
+  **Área afetada:** Centro e Trizidela."
+
+---
+
+### **Variação 2.4: Atualização de Prazo (O "Update" da Redação)**
+
+**Cenário:** A equipe de Pinheiro (do exemplo 2.1) terminou a escavação e o encarregado atualizou o status para "Em Andamento" com previsão de 18:00h.
+
+* **Inputs Atualizados no App:**  
+    
+  * Status: Em Andamento  
+  * Previsão: 18h de Hoje
+
+
+* **Resultado Gerado pelo Motor (Nova Nota):** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) atualiza informações sobre a manutenção técnica **do Sistema de Abastecimento de Água do município de Pinheiro**. Após avaliação das equipes de campo, **a previsão técnica para conclusão dos reparos é às 18h de hoje (25)**. O abastecimento será normalizado gradativamente após este horário.  
+    
+  **Área afetada:** João Castelo, Kiola Sarney e Bubasa."
+
+---
+
+### **Variação 2.5: Manutenção em Registro de Manobra**
+
+* **Inputs do App:**  
+    
+  * Sistema: Chapadinha  
+  * Ambiente: Via Pública  
+  * Unidade Virtual: Registro  
+  * Causa Técnica: Registro Quebrado/Espanado  
+  * Status: Diagnóstico  
+  * Bairros: Centro
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do Sistema de Abastecimento de Água do município de Chapadinha**, devido a **manutenção em registro de manobra**. As equipes operacionais foram destacadas para execução dos serviços. **O prazo de conclusão será atualizado em instantes pelas equipes de campo.**  
+    
+  **Área afetada:** Centro."
+
+---
+
+## **PARTE 3: Fatores Externos (Falta de Energia, Furtos e Vandalismo)**
+
+**Cenário:** Ocorrências onde a CAEMA é a parte prejudicada. O texto isenta a companhia de culpa direta, mas informa a proatividade em resolver a situação.
+
+### **Variação 3.1: Falta de Energia (Interior \- Ativo Fixo)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pinheiro  
+  * Unidade: P1 Centro  
+  * Causa Técnica: Falta de Energia (Concessionária)  
+  * Natureza: Emergencial  
+  * Protocolo Equatorial: 123456789  
+  * Bairros: Centro, Matriz
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do poço P-01** do Sistema de Abastecimento de Água de Pinheiro, devido a **instabilidade elétrica externa**. As equipes operacionais monitoram a situação e o protocolo de atendimento junto à concessionária de energia foi registrado sob o número 123456789\. **O reinício da operação está condicionado ao restabelecimento da energia elétrica pela concessionária local. O abastecimento será retomado, gradativamente, assim que o fornecimento for normalizado.**  
+    
+  **Área afetada:** Centro e Matriz."
+
+---
+
+### **Variação 3.2: Oscilação de Tensão / Falta de Fase (Capital \- Sistema Nomeado)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Italuís  
+  * Unidade: Captação  
+  * Causa Técnica: Oscilação / Falta de Fase  
+  * Natureza: Emergencial  
+  * Bairros: São Francisco, Ponta d'Areia, Renascença
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa uma interrupção emergencial na captação do **Sistema Produtor Italuís**, devido a **oscilação de tensão na rede elétrica externa**, que impede o funcionamento seguro dos conjuntos motobomba. **O reinício da operação está condicionado à estabilização da tensão pela concessionária de energia. O abastecimento será retomado, gradativamente, assim que o fornecimento for normalizado.**  
+    
+  **Área afetada:** São Francisco, Ponta d'Areia e Renascença."
+
+---
+
+### **Variação 3.3: Furto de Cabos / Vandalismo (Interior)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pedreiras  
+  * Unidade: P-05  
+  * Causa Técnica: Furto de Equipamentos  
+  * Natureza: Emergencial  
+  * Bairros: Mutirão, Trizidela
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do poço P-05** do Sistema de Abastecimento de Água de Pedreiras, devido a **ato de vandalismo e furto de equipamentos** (cabos elétricos). As equipes operacionais foram destacadas para reposição dos materiais. **A CAEMA já acionou as autoridades policiais e trabalha na reposição emergencial dos componentes furtados para normalizar o sistema o mais breve possível.**  
+    
+  **Área afetada:** Mutirão e Trizidela."
+
+---
+
+### **Variação 3.4: Falta de Energia Geral (Agregação de Múltiplos Poços)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Chapadinha  
+  * Unidades Selecionadas: P-01, P-02, P-03, P-04  
+  * Causa Técnica: Falta de Energia  
+  * Natureza: Emergencial  
+  * Bairros: Sede do Município
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa a parada emergencial **do sistema de produção de poços** do Sistema de Abastecimento de Água de Chapadinha, devido a **instabilidade elétrica externa**. **O reinício da operação está condicionado ao restabelecimento da energia elétrica pela concessionária local. O abastecimento será retomado, gradativamente, assim que o fornecimento for normalizado.**  
+    
+  **Área afetada:** Sede do Município."
+
+---
+
+## **PARTE 4: Manutenção Programada (PCM)**
+
+Diferente das anteriores, aqui o Motor de Tradução utiliza o tempo verbal **futuro** ("realizará") e inclui obrigatoriamente recomendações de reserva de água.   
+**Cenário:** Interrupções planejadas para melhoria, limpeza ou prevenção. O texto foca na transparência e no aviso prévio.
+
+### **Variação 4.1: Limpeza e Desinfecção de Poço**
+
+* **Inputs do App:**  
+    
+  * Sistema: Pinheiro  
+  * Unidade: P-04  
+  * Causa Técnica: Limpeza e Desinfecção  
+  * Natureza: Programada  
+  * Data: Terça-feira (27/01)  
+  * Horário: 08:00 às 14:00  
+  * Bairros: Centro, Matriz
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará a **limpeza e desinfecção do poço P-04** do Sistema de Abastecimento de Água de Pinheiro. O serviço está programado para esta **terça-feira, dia 27/01, no período das 08:00 às 14:00**. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Centro e Matriz."
+
+---
+
+### **Variação 4.2: Manutenção Preventiva em ETA**
+
+* **Inputs do App:**  
+    
+  * Sistema: Italuís  
+  * Unidade: Estação de Tratamento (ETA)  
+  * Causa Técnica: Manutenção Preventiva Eletromecânica  
+  * Natureza: Programada  
+  * Data: Domingo (01/02)  
+  * Horário: 06:00 às 12:00  
+  * Bairros: Cohab, Cohatrac, Turu, São Cristóvão
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará uma **manutenção preventiva eletromecânica na Estação de Tratamento de Água do Sistema Produtor Italuís**, visando garantir a confiabilidade operacional do sistema. O serviço está programado para este **domingo, dia 01/02, no período das 06:00 às 12:00**. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Cohab, Cohatrac, Turu, São Cristóvão e adjacências."
+
+---
+
+### **Variação 4.3: Obra de Interligação de Redes (Linear)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Imperatriz  
+  * Ambiente: Via Pública  
+  * Causa Técnica: Obra de Interligação de Redes  
+  * Natureza: Programada  
+  * Data: Quarta-feira (28/01)  
+  * Horário: 07:00 às 17:00  
+  * Bairros: Bacuri, Vila Nova
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará uma **obra de interligação de novas redes na rede de distribuição** do município de Imperatriz, visando melhorias na pressão da água. A intervenção ocorrerá nesta **quarta-feira, dia 28/01, das 07:00 às 17:00**. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Bacuri e Vila Nova."
+
+---
+
+### **Variação 4.4: Limpeza de Múltiplos Reservatórios (Agregação)**
+
+* **Inputs do App:**  
+    
+  * Sistema: São Luís  
+  * Unidades Selecionadas: R-05 e R-08  
+  * Causa Técnica: Limpeza e Desinfecção  
+  * Natureza: Programada  
+  * Data: Sábado (31/01)  
+  * Horário: 22:00 às 04:00 (Madrugada)  
+  * Bairros: Vinhais, Cohafuma, Calhau
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará a **limpeza e desinfecção do sistema de reservatórios** do Sistema de Abastecimento de Água de São Luís. O serviço está programado para este **sábado, dia 31/01, no período das 22:00 às 04:00**. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Vinhais, Cohafuma e Calhau."
+
+---
+
+### **Variação 4.5: Instalação de Equipamentos de Controle (Macromedidor)**
+
+* **Inputs do App:**  
+    
+  * Sistema: Caxias  
+  * Ambiente: Via Pública  
+  * Causa Técnica: Instalação de Equipamentos de Controle e Medição  
+  * Natureza: Programada  
+  * Data: Quinta-feira (29/01)  
+  * Horário: 09:00 às 12:00  
+  * Bairros: Centro
+
+
+* **Resultado Gerado pelo Motor:** "A Companhia de Saneamento Ambiental do Maranhão (CAEMA) informa que realizará a **instalação de equipamentos de controle e medição na rede de distribuição** do município de Caxias. O serviço está programado para esta **quinta-feira, dia 29/01, no período das 09:00 às 12:00**. A Companhia recomenda que os moradores reservem água para o período. O abastecimento será retomado, gradativamente, após a conclusão dos serviços.  
+    
+  **Área afetada:** Centro."
+
+---
