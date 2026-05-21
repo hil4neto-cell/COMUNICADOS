@@ -2723,3 +2723,11 @@ h1 {
   font-weight: 800;
   line-height: 12px;
 }
+
+/* Impedir zoom automático ao focar em inputs/textareas/selects em dispositivos móveis */
+@media (max-width: 768px) {
+  input, textarea, select, .compact-input, .compact-textarea {
+    font-size: 16px !important;
+  }
+}
+
