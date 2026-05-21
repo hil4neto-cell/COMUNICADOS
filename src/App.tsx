@@ -492,7 +492,7 @@ function normalizeRoute(route: Partial<AppRoute>, allowedViews: ViewId[], fallba
 function getDefaultRoute(perfil: PerfilUsuario): AppRoute {
   return {
     view: getDefaultView(perfil),
-    city: "Pinheiro",
+    city: "Barreirinhas",
     regionalId: null,
     ascomFilter: "todos",
   };
